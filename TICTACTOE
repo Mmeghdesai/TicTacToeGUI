@@ -1,0 +1,97 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class TicTacToe extends JFrame implements ActionListener {
+    private final JButton[] cells = new JButton[9];
+    private boolean xTurn = true;
+    private final JLabel statusLabel = new JLabel("Turn: X");
+    private final JButton resetButton = new JButton("Reset");
+
+    public TicTacToe() {
+        super("Tic-Tac-Toe");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(340, 400);
+        setResizable(false);
+        setLocationRelativeTo(null);
+
+        JPanel top = new JPanel(new BorderLayout());
+        statusLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        top.add(statusLabel, BorderLayout.CENTER);
+        resetButton.addActionListener(e -> resetGame());
+        top.add(resetButton, BorderLayout.EAST);
+        add(top, BorderLayout.NORTH);
+
+        JPanel board = new JPanel(new GridLayout(3, 3, 4, 4));
+        board.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        for (int i = 0; i < 9; i++) {
+            cells[i] = new JButton("");
+            cells[i].setFont(new Font("Dialog", Font.BOLD, 48));
+            cells[i].setFocusPainted(false);
+            cells[i].addActionListener(this);
+            board.add(cells[i]);
+        }
+        add(board, BorderLayout.CENTER);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        JButton b = (JButton) e.getSource();
+        if (!b.getText().isEmpty() || gameOver()) return;
+        b.setText(xTurn ? "X" : "O");
+        if (checkWin()) {
+            statusLabel.setText("Winner: " + (xTurn ? "X" : "O"));
+        } else if (fullBoard()) {
+            statusLabel.setText("Draw");
+        } else {
+            xTurn = !xTurn;
+            statusLabel.setText("Turn: " + (xTurn ? "X" : "O"));
+        }
+    }
+
+    private boolean fullBoard() {
+        for (JButton b : cells)
+            if (b.getText().isEmpty()) return false;
+        return true;
+    }
+
+    private boolean gameOver() {
+        String s = statusLabel.getText();
+        return s.startsWith("Winner") || s.equals("Draw");
+    }
+
+    private boolean checkWin() {
+        String curr = xTurn ? "X" : "O";
+        int[][] combos = {
+            {0,1,2}, {3,4,5}, {6,7,8},
+            {0,3,6}, {1,4,7}, {2,5,8},
+            {0,4,8}, {2,4,6}
+        };
+        for (int[] c : combos) {
+            if (cells[c[0]].getText().equals(curr) &&
+                cells[c[1]].getText().equals(curr) &&
+                cells[c[2]].getText().equals(curr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void resetGame() {
+        for (JButton b : cells) {
+            b.setText("");
+            b.setBackground(null);
+        }
+        xTurn = true;
+        statusLabel.setText("Turn: X");
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {}
+            new TicTacToe().setVisible(true);
+        });
+    }
+}
